@@ -3,5 +3,4 @@
 2. master 退出的原因是新的master(term更大)的发来的消息使得旧master 退出成为follower;
 3. 每次成为candidator进行新一轮选举会使得term + 1;
 
-![](http://oss-comments.youku.com/pic/ruPO1xRv/1506091391930.png)
-   
+   ![raft 选主](http://oss-comments.youku.com/pic/ruPO1xRv/1506091391930.png)
