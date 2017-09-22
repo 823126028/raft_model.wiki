@@ -2,8 +2,13 @@
 1. 每次成为candidator的超时时间，由初始的timeout的时间和上次因为未达到quorum条件(可能是因为分票造成)新生成的随机timeout时间共同决定。
 2. master 退出的原因是新的master(term更大)的发来的消息使得旧master 退出成为follower;
 3. 每次成为candidator进行新一轮选举会使得term + 1;
+4.  如果一个服务器的currentTerm小于另外一个服务器,那么他将更新currentTerm到更大的值。
 
-   ![raft 选主](http://oss-comments.youku.com/pic/ruPO1xRv/1506091391930.png)
+5.  如果一个Candidate或者Leader发现自己的Term已经过时,会立即转换角色为Follower 状态。
+
+6.  如果一个服务器收到一个过时Term的请求,将会拒绝回答。
+
+![raft 选主](http://oss-comments.youku.com/pic/ruPO1xRv/1506091391930.png)
 
 
 ``` java
@@ -166,13 +171,16 @@ public class Paticipator {
 	}
 	
 	public boolean askVote(Paticipator paticipator){
+		
 		VoteResult voteResult = paticipator.acVote(this);
+		//应答投票会交换term,一旦发现term过时，变成follower, change term
 		if(voteResult.isSuccess()){
 			supportors.add(paticipator.index);
 			return true;
 		}
 		if(voteResult.getNowTerm() > curTerm){
 			this.state = 0;
+			this.curTerm = voteResult.getNowTerm();
 			return false;
 		}
 		return true;
@@ -211,6 +219,7 @@ public class Paticipator {
 				state = 0;
 			}
 		}
+		//收到master 请求,一旦发现term过时，变成follower, change term
 		this.masterIndex = paticipator.masterIndex;
 		this.curTerm = paticipator.curTerm;
 		this.lastTickTime = System.currentTimeMillis();
